@@ -92,23 +92,6 @@ def collect_game(game,g):
   title=strip_html(item.get("title"))
   ann=item.get("ann_id")
   if not title or not str(ann or "").isdigit() or int(ann)<=0: continue
-  if not is_candidate(game,item,source,title): continue
-  if any(word.lower() in title.lower() for word in GLOBAL_EXCLUDES): continue
-  if int(ann) in seen: continue
-  start,end=iso_cn(item.get("start_time")),iso_cn(item.get("end_time"))
-  if not start or not end: continue
-  try:
-   s=datetime.fromisoformat(start); e=datetime.fromisoformat(end)
-   if e<=s or e-s>timedelta(days=90): continue
-  except ValueError: continue
-  match=re.search(r"「([^」]+)」",title)
-  name=match.group(1).strip() if match else re.sub(r"\\s*活动(?:说明)?\\s*(?:[：:].*)?$","",title).strip()
-  if not name: continue
-  seen.add(int(ann))
-  rows.append({"id":f"{game}:{ann}","game_id":game,"name":name,"category":"活动",
-   "start_at":start,"end_at":end,"description":title,
-   "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
-  # Banner notices are separate rows, categorized by each game's official terminology.
   banner_category=None
   if game=="gi" and "祈愿" in title:
    banner_category="装备卡池" if ("神铸赋形" in title or "武器" in title) else "角色卡池"
@@ -116,16 +99,29 @@ def collect_game(game,g):
    banner_category="装备卡池" if "光锥" in title else "角色卡池"
   elif game=="zzz" and "频段" in title:
    banner_category="装备卡池" if "音擎" in title else "角色卡池"
+  activity_candidate=is_candidate(game,item,source,title)
+  if not activity_candidate and not banner_category: continue
+  if any(word.lower() in title.lower() for word in GLOBAL_EXCLUDES): continue
+  if int(ann) in seen: continue
+  start,end=iso_cn(item.get("start_time")),iso_cn(item.get("end_time"))
+  if not start or not end: continue
+  try:
+   s,e=datetime.fromisoformat(start),datetime.fromisoformat(end)
+   if e<=s or e-s>timedelta(days=90): continue
+  except ValueError: continue
+  if activity_candidate:
+   match=re.search(r"「([^」]+)」",title)
+   name=match.group(1).strip() if match else re.sub(r"\\s*活动(?:说明)?\\s*(?:[：:].*)?$","",title).strip()
+   if name:
+    rows.append({"id":f"{game}:{ann}","game_id":game,"name":name,"category":"活动",
+     "start_at":start,"end_at":end,"description":title,
+     "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
   if banner_category:
-   try:
-    bs,be=datetime.fromisoformat(start),datetime.fromisoformat(end)
-    if be>bs and be-bs<=timedelta(days=90):
-     rows.append({"id":f"{game}:pool:{ann}","game_id":game,"name":title,
-      "category":banner_category,"start_at":start,"end_at":end,
-      "description":"卡池公告标题："+title+"。具体UP角色/装备以公告正文为准。",
-      "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
-   except ValueError:
-    pass
+   rows.append({"id":f"{game}:pool:{ann}","game_id":game,"name":title,
+    "category":banner_category,"start_at":start,"end_at":end,
+    "description":"卡池公告标题："+title+"。具体UP角色/装备以公告正文为准。",
+    "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
+  seen.add(int(ann))
  return rows
 
 def upsert(rows):
