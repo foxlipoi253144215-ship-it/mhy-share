@@ -108,6 +108,24 @@ def collect_game(game,g):
   rows.append({"id":f"{game}:{ann}","game_id":game,"name":name,"category":"活动",
    "start_at":start,"end_at":end,"description":title,
    "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
+  # Banner notices are separate rows, categorized by each game's official terminology.
+  banner_category=None
+  if game=="gi" and "祈愿" in title:
+   banner_category="装备卡池" if ("神铸赋形" in title or "武器" in title) else "角色卡池"
+  elif game=="hsr" and "跃迁" in title:
+   banner_category="装备卡池" if "光锥" in title else "角色卡池"
+  elif game=="zzz" and "频段" in title:
+   banner_category="装备卡池" if "音擎" in title else "角色卡池"
+  if banner_category:
+   try:
+    bs,be=datetime.fromisoformat(start),datetime.fromisoformat(end)
+    if be>bs and be-bs<=timedelta(days=90):
+     rows.append({"id":f"{game}:pool:{ann}","game_id":game,"name":title,
+      "category":banner_category,"start_at":start,"end_at":end,
+      "description":"卡池公告标题："+title+"。具体UP角色/装备以公告正文为准。",
+      "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
+   except ValueError:
+    pass
  return rows
 
 def upsert(rows):
