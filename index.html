@@ -3,35 +3,36 @@
 <style>
 :root{color-scheme:dark;--bg:#10131c;--panel:#1a2030;--muted:#a8b0c2;--line:#30394d;--accent:#a9c7ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6fb;font:15px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif}
-main{max-width:760px;margin:auto;padding:20px 15px 48px}.top{padding:12px 2px 18px}h1{font-size:25px;margin:0 0 5px}.sub,.muted{color:var(--muted);font-size:13px}
-.notice{border:1px solid #806b39;background:#322b1d;color:#f4d99a;border-radius:13px;padding:11px 13px;font-size:13px;margin:10px 0 17px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tabs button,.filters button{border:1px solid var(--line);background:var(--panel);color:#dce3f3;border-radius:12px;padding:10px 7px;font-weight:600}
-.tabs button.active,.filters button.active{background:#31415e;border-color:#7898c9;color:white}
-.search{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:white;font-size:15px;margin-bottom:10px}
-.filters{display:flex;gap:8px;overflow:auto;padding-bottom:8px}.filters button{white-space:nowrap;padding:8px 12px}
-.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.sectionhead h2{font-size:17px;margin:0}
-.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0}
-.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item h3{font-size:16px;margin:0 0 4px}.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#303b50;color:#c9d9f4;white-space:nowrap}
-.date{color:#d5dbea;font-size:13px;margin-top:9px}.count{font-size:13px;color:var(--accent);margin-top:5px}
-.empty{text-align:center;color:var(--muted);padding:28px 10px}footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}
-@media(min-width:600px){main{padding-top:34px}.tabs button{padding:12px}}
+main{max-width:760px;margin:auto;padding:18px 15px 45px}header{padding:10px 2px 12px}h1{font-size:25px;margin:0 0 4px}.sub,.muted{color:var(--muted);font-size:12px}
+.status{display:flex;align-items:center;gap:7px;margin:10px 0 15px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#d5ad65}.dot.ok{background:#67c69a}
+.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0}.games button,.filters button{border:1px solid var(--line);background:var(--panel);color:#dce3f3;border-radius:12px;padding:10px 5px;font-size:13px;font-weight:650}
+.games button.active,.filters button.active{background:#31415e;border-color:#7898c9;color:white}
+.search{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:white;font-size:15px;margin-bottom:9px;outline:none}.search:focus{border-color:#7898c9}
+.filters{display:flex;gap:7px;overflow:auto;padding:1px 0 7px;scrollbar-width:none}.filters button{white-space:nowrap;padding:8px 12px}
+.head{display:flex;justify-content:space-between;align-items:center;margin:17px 2px 9px}.head h2{font-size:17px;margin:0}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0}.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item h3{font-size:16px;line-height:1.4;margin:0 0 5px}.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#303b50;color:#c9d9f4;white-space:nowrap}
+.dates{color:#d5dbea;font-size:12px;margin-top:10px}.count{font-size:13px;color:var(--accent);margin-top:5px}.desc{font-size:13px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--muted);padding:32px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.error{color:#f0b5a8}.retry{border:1px solid var(--line);border-radius:10px;background:#202a3d;color:white;padding:8px 13px;margin-top:10px}
+footer{color:var(--muted);font-size:11px;text-align:center;margin:22px 0 5px}@media(min-width:600px){main{padding-top:30px}.games button{padding:12px}}
 </style></head><body><main>
-<header class="top"><h1>米游活动日历</h1><div class="sub">原神 · 崩坏：星穹铁道 · 绝区零　|　中国大陆服 · 北京时间</div></header>
-<div class="notice">初始版本：当前列表为演示内容，不代表官方实时活动。自动公告数据源尚待验证接入。</div>
-<nav class="tabs" aria-label="选择游戏"><button class="active" data-game="all">全部游戏</button><button data-game="gi">原神</button><button data-game="hsr">星穹铁道</button><button data-game="zzz">绝区零</button></nav>
+<header><h1>米游活动日历</h1><div class="sub">原神 · 崩坏：星穹铁道 · 绝区零　|　中国大陆服 · 北京时间</div></header>
+<div class="status"><span class="dot" id="dot"></span><span id="statusText">正在连接活动数据库…</span></div>
+<nav class="games" aria-label="选择游戏"><button class="active" data-game="all">全部</button><button data-game="gi">原神</button><button data-game="hsr">星穹铁道</button><button data-game="zzz">绝区零</button></nav>
 <input id="search" class="search" placeholder="搜索活动名称…" aria-label="搜索活动">
-<div class="filters"><button class="active" data-kind="all">全部类型</button><button data-kind="活动">限时活动</button><button data-kind="角色卡池">角色卡池</button><button data-kind="装备卡池">武器/装备卡池</button></div>
-<div class="sectionhead"><h2>活动与卡池</h2><span class="muted" id="resultCount">0 项</span></div><section id="list" aria-live="polite"></section>
-<footer>数据状态：演示数据 · 尚未连接实时数据源</footer></main>
-<script>
+<div class="filters" aria-label="活动类型"><button class="active" data-kind="all">全部类型</button><button data-kind="活动">限时活动</button><button data-kind="角色卡池">角色卡池</button><button data-kind="装备卡池">武器 / 装备</button></div>
+<div class="head"><h2>活动与卡池</h2><span class="muted" id="resultCount">0 项</span></div>
+<section id="list" aria-live="polite"><div class="empty">正在读取数据…</div></section>
+<footer>数据来源：游戏公告采集 · 时间均为北京时间（UTC+8）</footer></main>
+<script src="./config.js"></script><script>
 const games={gi:"原神",hsr:"崩坏：星穹铁道",zzz:"绝区零"};
-const demo=[
-{game:"gi",name:"示例：版本活动",kind:"活动",start:"待官方确认",end:"待官方确认"},
-{game:"hsr",name:"示例：角色跃迁",kind:"角色卡池",start:"待官方确认",end:"待官方确认"},
-{game:"zzz",name:"示例：限时活动",kind:"活动",start:"待官方确认",end:"待官方确认"}
-];
-let game="all",kind="all";const list=document.querySelector("#list"),search=document.querySelector("#search");
-function render(){const q=search.value.trim().toLowerCase();const rows=demo.filter(x=>(game==="all"||x.game===game)&&(kind==="all"||x.kind===kind)&&(!q||x.name.toLowerCase().includes(q)));document.querySelector("#resultCount").textContent=rows.length+" 项";list.innerHTML=rows.length?rows.map(x=>'<article class="item"><div class="itemtop"><div><h3>'+x.name+'</h3><div class="muted">'+games[x.game]+'</div></div><span class="tag">'+x.kind+'</span></div><div class="date">开始：'+x.start+'<br>结束：'+x.end+'</div><div class="count">倒计时将在官方数据接入后显示</div></article>').join(""):'<div class="empty">没有找到匹配内容</div>';}
+const list=document.querySelector("#list"),search=document.querySelector("#search");
+let rows=[],game="all",kind="all";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(v){if(!v)return"待确认";const d=new Date(v);return Number.isNaN(d.getTime())?"待确认":new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(d)}
+function countdown(v){if(!v)return"时间待官方确认";const ms=new Date(v).getTime()-Date.now();if(!Number.isFinite(ms))return"时间待确认";if(ms<=0)return"活动已开始";const days=Math.floor(ms/86400000),hours=Math.floor(ms%86400000/3600000);return days?"距离开始还有 "+days+" 天 "+hours+" 小时":"距离开始还有 "+hours+" 小时"}
+function render(){const q=search.value.trim().toLocaleLowerCase();const filtered=rows.filter(x=>(game==="all"||x.game_id===game)&&(kind==="all"||x.category===kind)&&(!q||String(x.name||"").toLocaleLowerCase().includes(q)||String(x.description||"").toLocaleLowerCase().includes(q)));document.querySelector("#resultCount").textContent=filtered.length+" 项";if(!filtered.length){list.innerHTML='<div class="empty">没有找到匹配内容</div>';return}list.innerHTML=filtered.map(x=>'<article class="item"><div class="itemtop"><div><h3>'+esc(x.name)+'</h3><div class="muted">'+esc(games[x.game_id]||"未知游戏")+'</div></div><span class="tag">'+esc(x.category||"活动")+'</span></div><div class="dates">开始：'+fmt(x.start_at)+'<br>结束：'+fmt(x.end_at)+'</div><div class="count">'+countdown(x.start_at)+'</div>'+(x.description?'<div class="desc">'+esc(x.description)+'</div>':"")+(x.source_url?'<div class="desc"><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener" style="color:var(--accent)">公告来源 ↗</a></div>':"")+'</article>').join("")}
+function setStatus(ok,msg){document.querySelector("#dot").classList.toggle("ok",ok);document.querySelector("#statusText").textContent=msg}
+async function load(){const cfg=window.MHY_CONFIG||{};if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){setStatus(false,"尚未配置公开数据库连接");list.innerHTML='<div class="empty">还差最后一步：配置 Supabase 项目 URL 和 Publishable key。<br><span class="muted">请勿在网页中使用 Secret key。</span></div>';return}try{const base=cfg.SUPABASE_URL.replace(/\/$/,"");const url=base+"/rest/v1/events?select=id,game_id,name,category,start_at,end_at,description,source_url,status,updated_at&order=start_at.asc.nullslast";const res=await fetch(url,{headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:"Bearer "+cfg.SUPABASE_ANON_KEY}});if(!res.ok)throw new Error("数据库请求失败（HTTP "+res.status+"）");rows=await res.json();if(!Array.isArray(rows))throw new Error("数据库返回格式异常");setStatus(true,"数据库已连接 · "+rows.length+" 条记录");render()}catch(e){setStatus(false,"连接失败："+e.message);list.innerHTML='<div class="empty error">'+esc(e.message)+'<br><button class="retry" id="retry">重新加载</button></div>';document.querySelector("#retry")?.addEventListener("click",load)}}
 document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>{game=b.dataset.game;document.querySelectorAll("[data-game]").forEach(x=>x.classList.toggle("active",x===b));render()}));
-document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));render()}));search.addEventListener("input",render);render();
+document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));render()}));search.addEventListener("input",render);load();
 </script></body></html>
