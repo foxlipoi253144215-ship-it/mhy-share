@@ -1,5 +1,5 @@
-// Public browser configuration. Never put a Supabase Secret key in this file.
+// Public browser configuration. Publishable key is intended for browser use with RLS enabled.
 window.MHY_CONFIG = {
-  SUPABASE_URL: "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE",
-  SUPABASE_ANON_KEY: "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE"
+  SUPABASE_URL: "https://xtvqmwbhnwjyymojfxzr.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_w2dFrCqYkUJzLFe6rxDZlA_t6bZwQly"
 };
