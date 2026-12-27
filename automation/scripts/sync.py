@@ -20,12 +20,25 @@ def die(msg):
  print("ERROR:",msg,file=sys.stderr); raise SystemExit(1)
 
 def request_json(url):
- req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 MhyShareCalendar/1.0","Accept":"application/json"})
- with urllib.request.urlopen(req,timeout=25) as res:
-  payload=json.loads(res.read().decode("utf-8"))
- if not isinstance(payload,dict) or payload.get("retcode") not in (0,"0") or not isinstance(payload.get("data"),dict):
-  raise ValueError("announcement API returned an invalid response")
- return payload["data"]
+ # Public announcement endpoints occasionally time out; retry independently per game.
+ last_error=None
+ for attempt in range(1,4):
+  try:
+   req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 MhyShareCalendar/1.0","Accept":"application/json"})
+   with urllib.request.urlopen(req,timeout=40) as res:
+    payload=json.loads(res.read().decode("utf-8"))
+   if not isinstance(payload,dict) or payload.get("retcode") not in (0,"0") or not isinstance(payload.get("data"),dict):
+    raise ValueError("announcement API returned an invalid response")
+   if attempt>1: print(f"Announcement feed recovered on attempt {attempt}.")
+   return payload["data"]
+  except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
+   last_error=exc
+   if attempt<3:
+    delay=5*attempt
+    print(f"Announcement feed request failed (attempt {attempt}/3): {exc}; retrying in {delay}s.",file=sys.stderr)
+    import time
+    time.sleep(delay)
+ raise RuntimeError(f"announcement feed failed after 3 attempts: {last_error}")
 
 def api_url(g):
  params={"game":g["game"],"game_biz":g["biz"],"lang":"zh-cn","bundle_id":g["bundle"],
