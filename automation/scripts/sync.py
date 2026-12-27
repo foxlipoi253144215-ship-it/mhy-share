@@ -68,13 +68,13 @@ def announcement_content(g,ann_id):
  if not candidates:
   return ""
  raw=max(candidates,key=len)
- raw=re.sub(r"(?i)<(br|/p|/div|/li|/h[1-6])[^>]*>", "\\n", raw)
+ raw=re.sub(r"(?i)<(br|/p|/div|/li|/h[1-6])[^>]*>", "\n", raw)
  raw=re.sub(r"(?i)<img[^>]+(?:alt|title)=['\\\"]([^'\\\"]+)['\\\"][^>]*>", r" \\1 ", raw)
  raw=re.sub(r"<[^>]*>"," ",raw)
  raw=urllib.parse.unquote(raw)
  raw=raw.replace("&nbsp;"," ").replace("&amp;","&").replace("&lt;","<").replace("&gt;",">").replace("&quot;",'"')
- raw=re.sub(r"[ \\t]+"," ",raw)
- raw=re.sub(r"\\n\\s*","\\n",raw)
+ raw=re.sub(r"[ \t]+"," ",raw)
+ raw=re.sub(r"\\n\\s*","\n",raw)
  return raw.strip()[:1800]
 
 def strip_html(s):
