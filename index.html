@@ -17,7 +17,7 @@ main{width:min(100%,760px);margin:auto;padding:18px 16px calc(48px + env(safe-ar
 .searchwrap{position:relative;margin-top:9px}.searchwrap:before{content:"⌕";position:absolute;left:14px;top:7px;font-size:23px;color:#8192ad}
 .search{width:100%;height:43px;padding:0 14px 0 42px;border-radius:13px;border:1px solid var(--line);background:#151e2d;color:white;font-size:14px;outline:none}.search:focus{border-color:#7797c9;box-shadow:0 0 0 3px #7898c91c}
 .filters{display:flex;gap:7px;overflow:auto;padding:10px 0 2px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filters button{white-space:nowrap;padding:7px 12px;font-size:11px}.filters button.active{background:#283d5b;border-color:#6d8dbd;color:#e8f1ff}
-.soon{margin:14px 0 15px;padding:15px;border-radius:17px;border:1px solid #65543a;background:linear-gradient(125deg,#30291f,#1c2432 70%);box-shadow:0 9px 24px #0002}.soon-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.soon-kicker{font-size:10px;letter-spacing:1.4px;color:#e7c98d}.soon-title{font-size:15px;font-weight:700;margin:2px 0 4px}.soon-game{font-size:11px;color:#c7bda9}.soon-time{font-size:12px;color:#f1d49a;margin-top:9px}.soon-empty{font-size:12px;color:#b8b4aa;line-height:1.6}.soon-tag{font-size:10px;border:1px solid #8b744b;color:#f1d49a;border-radius:20px;padding:4px 8px;white-space:nowrap}.subhead{display:flex;align-items:center;justify-content:space-between;margin:21px 2px 9px}.subhead h2{font-size:16px;margin:0}.subhead span{font-size:11px;color:var(--muted)}.pool-empty{padding:15px;border:1px dashed #394861;border-radius:14px;color:#aab8cd;background:#141d2b;font-size:12px;line-height:1.7}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:18px 2px 10px}.sectionhead h2{font-size:17px;letter-spacing:.3px;margin:0}.sectionhead small{font-size:11px;color:var(--muted)}
+.soon{margin:14px 0 15px;padding:15px;border-radius:17px;border:1px solid #65543a;background:linear-gradient(125deg,#30291f,#1c2432 70%);box-shadow:0 9px 24px #0002}.soon-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.soon-kicker{font-size:10px;letter-spacing:1.4px;color:#e7c98d}.soon-title{font-size:15px;font-weight:700;margin:2px 0 4px}.soon-game{font-size:11px;color:#c7bda9}.soon-time{font-size:12px;color:#f1d49a;margin-top:9px}.soon-empty{font-size:12px;color:#b8b4aa;line-height:1.6}.soon-tag{font-size:10px;border:1px solid #8b744b;color:#f1d49a;border-radius:20px;padding:4px 8px;white-space:nowrap}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:18px 2px 10px}.sectionhead h2{font-size:17px;letter-spacing:.3px;margin:0}.sectionhead small{font-size:11px;color:var(--muted)}
 .item{position:relative;overflow:hidden;background:linear-gradient(135deg,#192335,#151d2b);border:1px solid #2a3850;border-radius:17px;padding:15px 15px 14px;margin:9px 0;box-shadow:0 7px 20px #00000018}
 .item:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:var(--game-color,#83a9e8)}
 .itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-left:5px}
@@ -31,17 +31,15 @@ main{width:min(100%,760px);margin:auto;padding:18px 16px calc(48px + env(safe-ar
 footer{text-align:center;color:#718099;font-size:10px;margin:25px 0 5px;letter-spacing:.2px}
 @media(min-width:600px){main{padding-top:28px}.hero{padding:28px 25px}.hero h1{font-size:31px}.games button{padding:11px}.item{padding:17px 18px}}
 </style></head><body><main>
-<header class="hero"><div class="eyebrow">TRAVEL THROUGH THE STARS</div><h1>星旅日历</h1><p>米哈游三款游戏 · 国服活动与卡池日程</p><div class="status"><span class="dot" id="dot"></span><span id="statusText">正在连接活动数据库…</span></div></header>
+<header class="hero"><div class="eyebrow">TRAVEL THROUGH THE STARS</div><h1>星旅日历</h1><p>米哈游三款游戏 · 国服版本活动日历</p><div class="status"><span class="dot" id="dot"></span><span id="statusText">正在连接活动数据库…</span></div></header>
 <section class="soon" id="soonPanel" aria-live="polite"><div class="soon-head"><span class="soon-kicker">COMING TO AN END</span><span class="soon-tag">即将结束</span></div><div class="soon-empty">正在查找最近结束的活动…</div></section>
 <div class="toolbar">
 <nav class="games" aria-label="选择游戏"><button class="active" data-game="all">全部游戏</button><button data-game="gi">原神</button><button data-game="hsr">星穹铁道</button><button data-game="zzz">绝区零</button></nav>
 <div class="searchwrap"><input id="search" class="search" placeholder="搜索活动名称或关键词…" aria-label="搜索活动"></div>
-<div class="filters" aria-label="活动类型"><button class="active" data-kind="all">全部类型</button><button data-kind="活动">限时活动</button><button data-kind="角色卡池">角色卡池</button><button data-kind="装备卡池">武器 / 装备</button></div>
+<div class="filters" aria-label="活动类型"><button class="active" data-kind="all">全部类型</button><button data-kind="活动">限时活动</button></div>
 </div>
 <div class="sectionhead"><h2>活动日程</h2><small id="resultCount">读取中…</small></div>
 <section id="list" aria-live="polite"><div class="empty">正在读取活动数据…</div></section>
-<div class="subhead"><h2>角色与装备卡池</h2><span id="poolCount">卡池信息</span></div>
-<section id="poolList" aria-live="polite"><div class="pool-empty">正在读取卡池信息…</div></section>
 <footer>所有时间均为北京时间 UTC+8 · 活动信息以游戏内及官方公告为准</footer>
 </main>
 <script src="./config.js"></script><script>
@@ -57,9 +55,6 @@ function render(){
  document.querySelector("#resultCount").textContent="共 "+filtered.length+" 项";
  if(!filtered.length){list.innerHTML='<div class="empty">没有找到匹配内容<br><span style="font-size:11px">试试其他关键词或筛选条件</span></div>'}
  else list.innerHTML=filtered.map(x=>card(x)).join("");
- const pool=rows.filter(x=>matches(x)&&["角色卡池","装备卡池","武器卡池","光锥卡池","音擎卡池"].includes(x.category));
- document.querySelector("#poolCount").textContent=pool.length?"共 "+pool.length+" 项":"数据待接入";
- document.querySelector("#poolList").innerHTML=pool.length?pool.map(x=>card(x)).join(""):'<div class="pool-empty">目前自动采集已覆盖限时活动公告，角色卡池及武器 / 光锥 / 音擎卡池数据尚未接入。这里不会用推测内容填充；接入后会显示卡池名称、开放时间及结束倒计时。</div>';
  const now=Date.now();
  const ending=rows.filter(x=>matches(x)&&x.end_at&&new Date(x.end_at).getTime()>now).sort((a,b)=>new Date(a.end_at)-new Date(b.end_at))[0];
  const panel=document.querySelector("#soonPanel");
