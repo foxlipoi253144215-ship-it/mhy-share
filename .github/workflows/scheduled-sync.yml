@@ -1,5 +1,7 @@
 name: Sync game calendar
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
