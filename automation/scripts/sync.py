@@ -3,7 +3,7 @@ import json, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 BASE=os.getenv("SUPABASE_URL","").rstrip("/")
-KEY=os.getenv("SUPABASE_SERVICE_ROLE_KEY","")
+KEY=os.getenv("SUPABASE_SERVICE_ROLE_KEY","").strip()
 GAMES={
  "gi":{"base":"https://hk4e-ann-api.mihoyo.com","path":"/common/hk4e_cn/announcement/api/getAnnList",
        "game":"hk4e","biz":"hk4e_cn","bundle":"hk4e_cn","uid":"100003872","level":"60","region":"cn_gf01","name":"原神"},
