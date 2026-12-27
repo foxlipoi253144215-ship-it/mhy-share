@@ -45,38 +45,6 @@ def api_url(g):
          "channel_id":"1","level":g["level"],"platform":"pc","region":g["region"],"uid":g["uid"]}
  return g["base"]+g["path"]+"?"+urllib.parse.urlencode(params)
 
-def announcement_content(g,ann_id):
- params={"game":g["game"],"game_biz":g["biz"],"lang":"zh-cn","bundle_id":g["bundle"],
-         "channel_id":"1","level":g["level"],"platform":"pc","region":g["region"],"uid":g["uid"],
-         "ann_id":str(ann_id)}
- path=g["path"].replace("getAnnList","getAnnContent")
- try:
-  data=request_json(g["base"]+path+"?"+urllib.parse.urlencode(params))
- except Exception as exc:
-  print(f"Announcement detail unavailable for {g['name']} {ann_id}: {exc}",file=sys.stderr)
-  return ""
- candidates=[]
- def walk(value):
-  if isinstance(value,dict):
-   for k,v in value.items():
-    if k in ("content","content_text","正文","desc") and isinstance(v,str) and v.strip():
-     candidates.append(v)
-    elif isinstance(v,(dict,list)): walk(v)
-  elif isinstance(value,list):
-   for v in value: walk(v)
- walk(data)
- if not candidates:
-  return ""
- raw=max(candidates,key=len)
- raw=re.sub(r"(?i)<(br|/p|/div|/li|/h[1-6])[^>]*>", "\n", raw)
- raw=re.sub(r"(?i)<img[^>]+(?:alt|title)=['\\\"]([^'\\\"]+)['\\\"][^>]*>", r" \\1 ", raw)
- raw=re.sub(r"<[^>]*>"," ",raw)
- raw=urllib.parse.unquote(raw)
- raw=raw.replace("&nbsp;"," ").replace("&amp;","&").replace("&lt;","<").replace("&gt;",">").replace("&quot;",'"')
- raw=re.sub(r"[ \t]+"," ",raw)
- raw=re.sub(r"\\n\\s*","\n",raw)
- return raw.strip()[:1800]
-
 def strip_html(s):
  return re.sub(r"\\s+"," ",re.sub(r"<[^>]*>"," ",str(s or ""))).strip()
 
@@ -149,11 +117,9 @@ def collect_game(game,g):
      "start_at":start,"end_at":end,"description":title,
      "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
   if banner_category:
-   detail=announcement_content(g,ann)
-   summary=detail if detail else "尚未成功读取官方公告正文；请通过公告入口核对UP角色及装备。"
    rows.append({"id":f"{game}:pool:{ann}","game_id":game,"name":title,
     "category":banner_category,"start_at":start,"end_at":end,
-    "description":summary,"source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
+    "description":"","source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
   seen.add(int(ann))
  return rows
 
