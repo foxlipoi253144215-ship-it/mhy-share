@@ -1,51 +1,122 @@
-"""Import verified normalized feeds into Supabase."""
-import json, os, sys, urllib.request
-from datetime import datetime, timezone
+"""Fetch public CN game announcement feeds and upsert normalized events."""
+import json, os, re, sys, urllib.parse, urllib.request
+from datetime import datetime, timezone, timedelta
 
 BASE=os.getenv("SUPABASE_URL","").rstrip("/")
 KEY=os.getenv("SUPABASE_SERVICE_ROLE_KEY","")
-RAW=os.getenv("SOURCES_JSON","[]")
+GAMES={
+ "gi":{"base":"https://hk4e-ann-api.mihoyo.com","path":"/common/hk4e_cn/announcement/api/getAnnList",
+       "game":"hk4e","biz":"hk4e_cn","bundle":"hk4e_cn","uid":"100003872","level":"60","region":"cn_gf01","name":"原神"},
+ "hsr":{"base":"https://hkrpg-ann-api.mihoyo.com","path":"/common/hkrpg_cn/announcement/api/getAnnList",
+       "game":"hkrpg","biz":"hkrpg_cn","bundle":"hkrpg_cn","uid":"103128907","level":"70","region":"prod_gf_cn","name":"崩坏：星穹铁道"},
+ "zzz":{"base":"https://announcement-api.mihoyo.com","path":"/common/nap_cn/announcement/api/getAnnList",
+       "game":"nap","biz":"nap_cn","bundle":"nap_cn","uid":"10408661","level":"60","region":"prod_gf_cn","name":"绝区零"}
+}
+GLOBAL_EXCLUDES=("纪行","城募","无名勋礼","千星","幽境危战","七圣召唤","雅集","寻遗","新手","回归","常驻","礼包","周边","开售","上新","上架","签到","问卷","调研","声明","FAQ","攻略征集","激励计划","网页活动","微博","小红书","音乐","听歌")
+HSR_EXCLUDES=("网页","回归","专题","展示页","跃迁","卡池","商城","上新","赛季","时装","开场好礼","更新说明","差分宇宙","货币战争","群星之旅")
+ZZZ_PIC_EXCLUDES=("频段","商城","剧情","更新")
 
-def die(message):
-    print("ERROR:",message,file=sys.stderr); raise SystemExit(1)
+def die(msg):
+ print("ERROR:",msg,file=sys.stderr); raise SystemExit(1)
 
-def fetch_json(url):
-    req=urllib.request.Request(url,headers={"User-Agent":"MhyShareCalendar/1.0"})
-    with urllib.request.urlopen(req,timeout=25) as response:
-        return json.loads(response.read().decode("utf-8"))
+def request_json(url):
+ req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 MhyShareCalendar/1.0","Accept":"application/json"})
+ with urllib.request.urlopen(req,timeout=25) as res:
+  payload=json.loads(res.read().decode("utf-8"))
+ if not isinstance(payload,dict) or payload.get("retcode") not in (0,"0") or not isinstance(payload.get("data"),dict):
+  raise ValueError("announcement API returned an invalid response")
+ return payload["data"]
 
-def upsert(table,rows):
-    if not rows:return
-    req=urllib.request.Request(f"{BASE}/rest/v1/{table}?on_conflict=id",
-      data=json.dumps(rows,ensure_ascii=False).encode(),method="POST",
-      headers={"apikey":KEY,"Authorization":f"Bearer {KEY}","Content-Type":"application/json",
-      "Prefer":"resolution=merge-duplicates,return=minimal"})
-    with urllib.request.urlopen(req,timeout=30) as response: response.read()
+def api_url(g):
+ params={"game":g["game"],"game_biz":g["biz"],"lang":"zh-cn","bundle_id":g["bundle"],
+         "channel_id":"1","level":g["level"],"platform":"pc","region":g["region"],"uid":g["uid"]}
+ return g["base"]+g["path"]+"?"+urllib.parse.urlencode(params)
+
+def strip_html(s):
+ return re.sub(r"\\s+"," ",re.sub(r"<[^>]*>"," ",str(s or ""))).strip()
+
+def collect_entries(data,game):
+ entries=[]
+ if game!="hsr":
+  for group in data.get("list",[]):
+   for item in (group.get("list",[]) if isinstance(group,dict) else []):
+    if isinstance(item,dict): entries.append((item,"list"))
+ if game!="gi":
+  for group in data.get("pic_list",[]):
+   if not isinstance(group,dict): continue
+   for typ in group.get("type_list",[]):
+    if not isinstance(typ,dict): continue
+    for item in typ.get("list",[]):
+     if isinstance(item,dict): entries.append((item,"pic"))
+ return entries
+
+def is_candidate(game,item,source,title):
+ tag=strip_html(item.get("tag_label",""))
+ if game=="gi":
+  return source=="list" and tag=="活动" and "活动" in title and "时限内完成" not in title and "上架" not in title and not re.search(r"」\\s*[：:][^」]*更新",title)
+ if game=="hsr":
+  return source=="pic" and not any(x in title for x in HSR_EXCLUDES)
+ if source=="list":
+  return tag=="活动公告" and "城募" not in title
+ return "活动说明" in title and not any(x in title for x in ZZZ_PIC_EXCLUDES)
+
+def iso_cn(value):
+ raw=str(value or "").strip()
+ try:
+  dt=datetime.strptime(raw,"%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(timedelta(hours=8)))
+  return dt.isoformat()
+ except ValueError:
+  return None
+
+def collect_game(game,g):
+ data=request_json(api_url(g))
+ if game in ("gi","zzz") and not isinstance(data.get("list"),list):
+  raise ValueError("missing data.list")
+ if game in ("hsr","zzz") and not isinstance(data.get("pic_list"),list):
+  raise ValueError("missing data.pic_list")
+ rows=[]; seen=set()
+ for item,source in collect_entries(data,game):
+  title=strip_html(item.get("title"))
+  ann=item.get("ann_id")
+  if not title or not str(ann or "").isdigit() or int(ann)<=0: continue
+  if not is_candidate(game,item,source,title): continue
+  if any(word.lower() in title.lower() for word in GLOBAL_EXCLUDES): continue
+  if int(ann) in seen: continue
+  start,end=iso_cn(item.get("start_time")),iso_cn(item.get("end_time"))
+  if not start or not end: continue
+  try:
+   s=datetime.fromisoformat(start); e=datetime.fromisoformat(end)
+   if e<=s or e-s>timedelta(days=90): continue
+  except ValueError: continue
+  match=re.search(r"「([^」]+)」",title)
+  name=match.group(1).strip() if match else re.sub(r"\\s*活动(?:说明)?\\s*(?:[：:].*)?$","",title).strip()
+  if not name: continue
+  seen.add(int(ann))
+  rows.append({"id":f"{game}:{ann}","game_id":game,"name":name,"category":"活动",
+   "start_at":start,"end_at":end,"description":title,
+   "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
+ return rows
+
+def upsert(rows):
+ if not rows:return
+ req=urllib.request.Request(f"{BASE}/rest/v1/events?on_conflict=id",
+  data=json.dumps(rows,ensure_ascii=False).encode(),method="POST",
+  headers={"apikey":KEY,"Authorization":f"Bearer {KEY}","Content-Type":"application/json",
+   "Prefer":"resolution=merge-duplicates,return=minimal"})
+ with urllib.request.urlopen(req,timeout=30) as response: response.read()
 
 def main():
-    if not BASE or not KEY: die("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY secrets.")
-    try:sources=json.loads(RAW)
-    except json.JSONDecodeError as exc:die(f"SOURCES_JSON invalid JSON: {exc}")
-    if not sources:die("No verified source adapters configured; no data changed.")
-    events,versions=[],[]
-    for source in sources:
-        game,url=source.get("game"),source.get("url")
-        if game not in ("gi","hsr","zzz") or not url:die(f"Invalid source configuration: {source!r}")
-        payload=fetch_json(url)
-        if not isinstance(payload,dict) or not isinstance(payload.get("events",[]),list) or not isinstance(payload.get("versions",[]),list):
-            die(f"{game}: feed must contain events and versions arrays")
-        stamp=datetime.now(timezone.utc).isoformat()
-        for item in payload.get("events",[]):
-            row=dict(item);row.update(game_id=game,updated_at=stamp)
-            if not all(row.get(k) for k in ("id","name","category")):die(f"{game}: event missing id/name/category")
-            if row.get("status") not in ("verified","pending","estimated"):die(f"{game}: invalid event status")
-            events.append(row)
-        for item in payload.get("versions",[]):
-            row=dict(item);row.update(game_id=game,updated_at=stamp)
-            if not all(row.get(k) for k in ("id","version")):die(f"{game}: version missing id/version")
-            if row.get("status") not in ("verified","pending","estimated"):die(f"{game}: invalid version status")
-            versions.append(row)
-    upsert("events",events);upsert("versions",versions)
-    print(f"Sync complete: {len(events)} events, {len(versions)} versions")
+ if not BASE or not KEY: die("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY secrets.")
+ all_rows=[]; failed=[]
+ for key,g in GAMES.items():
+  try:
+   rows=collect_game(key,g); all_rows.extend(rows)
+   print(f"{g['name']}: collected {len(rows)} activity announcements")
+  except Exception as exc:
+   failed.append(f"{g['name']}: {exc}")
+ if not all_rows and failed: die("All game feeds failed; no database changes. "+"; ".join(failed))
+ upsert(all_rows)
+ print(f"Database sync complete: {len(all_rows)} events.")
+ if failed: print("WARNINGS: "+"; ".join(failed),file=sys.stderr)
 
-if __name__=="__main__":main()
+if __name__=="__main__": main()
