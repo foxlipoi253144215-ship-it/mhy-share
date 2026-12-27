@@ -30,6 +30,19 @@ main{width:min(100%,760px);margin:auto;padding:18px 16px calc(48px + env(safe-ar
 .empty{text-align:center;color:var(--muted);padding:35px 15px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:13px}.retry{border:1px solid var(--line);border-radius:10px;background:#26364d;color:white;padding:8px 13px;margin-top:10px}
 footer{text-align:center;color:#718099;font-size:10px;margin:25px 0 5px;letter-spacing:.2px}
 @media(min-width:600px){main{padding-top:28px}.hero{padding:28px 25px}.hero h1{font-size:31px}.games button{padding:11px}.item{padding:17px 18px}}
+
+.art-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.art-card{position:relative;display:block;min-width:0;height:190px;overflow:hidden;border:1px solid #394963;border-radius:17px;padding:0;background:#182235;color:white;text-align:left;cursor:pointer;box-shadow:0 9px 22px #0003}
+.art-card img{width:100%;height:100%;object-fit:cover;object-position:center 24%;display:block;transition:transform .35s ease;opacity:.88}
+.art-card:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(180deg,transparent,#080d18eF)}
+.art-card:active img{transform:scale(1.04)}
+.art-copy{position:absolute;z-index:1;left:11px;right:8px;bottom:10px}
+.art-game{font-size:9px;letter-spacing:1.3px;color:#d8e5f8;text-transform:uppercase}
+.art-name{font-size:14px;font-weight:750;margin-top:2px}
+.art-hint{font-size:10px;color:#c3cede;margin-top:2px}
+.art-credit{font-size:9px;color:#718099;text-align:right;margin:-8px 3px 12px}
+@media(max-width:560px){.art-gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:1px 1px 7px;margin-right:-16px}.art-gallery::-webkit-scrollbar{display:none}.art-card{flex:0 0 72%;height:205px;scroll-snap-align:start}.art-card img{object-position:center 20%}}
+@media(min-width:561px){.art-card{height:210px}}
 </style></head><body><main>
 <header class="hero"><div class="eyebrow">TRAVEL THROUGH THE STARS</div><h1>星旅日历</h1><p>米哈游三款游戏 · 国服版本活动日历</p><div class="status"><span class="dot" id="dot"></span><span id="statusText">正在连接活动数据库…</span></div></header>
 <section class="soon" id="soonPanel" aria-live="polite"><div class="soon-head"><span class="soon-kicker">COMING TO AN END</span><span class="soon-tag">即将结束</span></div><div class="soon-empty">正在查找最近结束的活动…</div></section>
@@ -65,5 +78,12 @@ function card(x){const color=colors[x.game_id]||"#83a9e8";return '<article class
 function setStatus(ok,msg){document.querySelector("#dot").classList.toggle("ok",ok);document.querySelector("#statusText").textContent=msg}
 async function load(){const cfg=window.MHY_CONFIG||{};if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){setStatus(false,"尚未配置数据库连接");list.innerHTML='<div class="empty">尚未配置 Supabase 公开连接信息。<br><span class="muted">请检查 config.js。</span></div>';return}try{const base=cfg.SUPABASE_URL.replace(/\/$/,"");const url=base+"/rest/v1/events?select=id,game_id,name,category,start_at,end_at,description,source_url,status,updated_at&order=start_at.asc.nullslast";const res=await fetch(url,{headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:"Bearer "+cfg.SUPABASE_ANON_KEY}});if(!res.ok)throw new Error("数据库请求失败（HTTP "+res.status+"）");rows=await res.json();if(!Array.isArray(rows))throw new Error("数据库返回格式异常");setStatus(true,"数据库已连接 · "+rows.length+" 条活动记录");render()}catch(e){setStatus(false,"连接失败："+e.message);list.innerHTML='<div class="empty">'+esc(e.message)+'<br><button class="retry" id="retry">重新加载</button></div>';document.querySelector("#retry")?.addEventListener("click",load)}}
 document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>{game=b.dataset.game;document.querySelectorAll("[data-game]").forEach(x=>x.classList.toggle("active",x===b));render()}));
-document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));render()}));search.addEventListener("input",render);load();
+document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));render()}));search.addEventListener("input",render);
+document.querySelectorAll("[data-art-game]").forEach(b=>b.addEventListener("click",()=>{
+ game=b.dataset.artGame;
+ document.querySelectorAll("[data-game]").forEach(x=>x.classList.toggle("active",x.dataset.game===game));
+ render();
+ document.querySelector("#list").scrollIntoView({behavior:"smooth",block:"start"});
+}));
+load();
 </script></body></html>
