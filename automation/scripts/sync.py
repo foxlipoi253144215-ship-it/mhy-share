@@ -92,15 +92,8 @@ def collect_game(game,g):
   title=strip_html(item.get("title"))
   ann=item.get("ann_id")
   if not title or not str(ann or "").isdigit() or int(ann)<=0: continue
-  banner_category=None
-  if game=="gi" and "祈愿" in title:
-   banner_category="装备卡池" if ("神铸赋形" in title or "武器" in title) else "角色卡池"
-  elif game=="hsr" and "跃迁" in title:
-   banner_category="装备卡池" if "光锥" in title else "角色卡池"
-  elif game=="zzz" and "频段" in title:
-   banner_category="装备卡池" if "音擎" in title else "角色卡池"
   activity_candidate=is_candidate(game,item,source,title)
-  if not activity_candidate and not banner_category: continue
+  if not activity_candidate: continue
   if any(word.lower() in title.lower() for word in GLOBAL_EXCLUDES): continue
   if int(ann) in seen: continue
   start,end=iso_cn(item.get("start_time")),iso_cn(item.get("end_time"))
@@ -116,10 +109,6 @@ def collect_game(game,g):
     rows.append({"id":f"{game}:{ann}","game_id":game,"name":name,"category":"活动",
      "start_at":start,"end_at":end,"description":title,
      "source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
-  if banner_category:
-   rows.append({"id":f"{game}:pool:{ann}","game_id":game,"name":title,
-    "category":banner_category,"start_at":start,"end_at":end,
-    "description":"","source_url":g["base"],"status":"verified","updated_at":datetime.now(timezone.utc).isoformat()})
   seen.add(int(ann))
  return rows
 
@@ -129,6 +118,13 @@ def upsert(rows):
   data=json.dumps(rows,ensure_ascii=False).encode(),method="POST",
   headers={"apikey":KEY,"Authorization":f"Bearer {KEY}","Content-Type":"application/json",
    "Prefer":"resolution=merge-duplicates,return=minimal"})
+ with urllib.request.urlopen(req,timeout=30) as response: response.read()
+
+def delete_pool_records():
+ # Remove previously synced banner rows so the database contains activity records only.
+ query=urllib.parse.urlencode({"category":"in.(角色卡池,装备卡池,武器卡池,光锥卡池,音擎卡池)"})
+ req=urllib.request.Request(f"{BASE}/rest/v1/events?{query}",method="DELETE",
+  headers={"apikey":KEY,"Authorization":f"Bearer {KEY}","Prefer":"return=minimal"})
  with urllib.request.urlopen(req,timeout=30) as response: response.read()
 
 def main():
@@ -142,7 +138,8 @@ def main():
    failed.append(f"{g['name']}: {exc}")
  if not all_rows and failed: die("All game feeds failed; no database changes. "+"; ".join(failed))
  upsert(all_rows)
- print(f"Database sync complete: {len(all_rows)} events.")
+ delete_pool_records()
+ print(f"Database sync complete: {len(all_rows)} activity events; banner records removed.")
  if failed: print("WARNINGS: "+"; ".join(failed),file=sys.stderr)
 
 if __name__=="__main__": main()
