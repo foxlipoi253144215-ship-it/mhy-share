@@ -1,38 +1,56 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10131c"><title>米游活动日历</title>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131c"><title>星旅日历 · 米游活动日历</title>
 <style>
-:root{color-scheme:dark;--bg:#10131c;--panel:#1a2030;--muted:#a8b0c2;--line:#30394d;--accent:#a9c7ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6fb;font:15px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif}
-main{max-width:760px;margin:auto;padding:18px 15px 45px}header{padding:10px 2px 12px}h1{font-size:25px;margin:0 0 4px}.sub,.muted{color:var(--muted);font-size:12px}
-.status{display:flex;align-items:center;gap:7px;margin:10px 0 15px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#d5ad65}.dot.ok{background:#67c69a}
-.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0}.games button,.filters button{border:1px solid var(--line);background:var(--panel);color:#dce3f3;border-radius:12px;padding:10px 5px;font-size:13px;font-weight:650}
-.games button.active,.filters button.active{background:#31415e;border-color:#7898c9;color:white}
-.search{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:white;font-size:15px;margin-bottom:9px;outline:none}.search:focus{border-color:#7898c9}
-.filters{display:flex;gap:7px;overflow:auto;padding:1px 0 7px;scrollbar-width:none}.filters button{white-space:nowrap;padding:8px 12px}
-.head{display:flex;justify-content:space-between;align-items:center;margin:17px 2px 9px}.head h2{font-size:17px;margin:0}
-.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0}.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item h3{font-size:16px;line-height:1.4;margin:0 0 5px}.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#303b50;color:#c9d9f4;white-space:nowrap}
-.dates{color:#d5dbea;font-size:12px;margin-top:10px}.count{font-size:13px;color:var(--accent);margin-top:5px}.desc{font-size:13px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
-.empty{text-align:center;color:var(--muted);padding:32px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.error{color:#f0b5a8}.retry{border:1px solid var(--line);border-radius:10px;background:#202a3d;color:white;padding:8px 13px;margin-top:10px}
-footer{color:var(--muted);font-size:11px;text-align:center;margin:22px 0 5px}@media(min-width:600px){main{padding-top:30px}.games button{padding:12px}}
+:root{color-scheme:dark;--bg:#0c101a;--surface:#151c2b;--surface2:#1b2638;--line:#29364b;--text:#f2f5fc;--muted:#9ba9bf;--blue:#a9c8ff;--mint:#9de0c3;--gold:#f1d49a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#253552 0%,#111827 38%,var(--bg) 72%);color:var(--text);font:15px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+main{width:min(100%,760px);margin:auto;padding:18px 16px calc(48px + env(safe-area-inset-bottom))}
+.hero{position:relative;overflow:hidden;border:1px solid #34445e;border-radius:23px;padding:23px 19px 19px;background:linear-gradient(125deg,rgba(54,78,116,.72),rgba(25,38,60,.88) 58%,rgba(34,51,73,.78));box-shadow:0 16px 38px #0003}
+.hero:after{content:"✦";position:absolute;right:18px;top:0;font-size:108px;line-height:1;color:#d8e6ff12;transform:rotate(15deg);pointer-events:none}
+.eyebrow{font-size:10px;letter-spacing:2.4px;color:#c2d6f5;text-transform:uppercase}.hero h1{font-size:27px;letter-spacing:1px;margin:6px 0 3px;font-weight:750}.hero p{font-size:12px;color:#c0cde0;margin:0}
+.status{display:inline-flex;align-items:center;gap:7px;margin-top:15px;padding:6px 10px;border-radius:20px;background:#0b1424a8;border:1px solid #ffffff12;color:#c4d2e8;font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;background:#d9ad66;box-shadow:0 0 9px #d9ad6680}.dot.ok{background:#7bd8aa;box-shadow:0 0 9px #7bd8aa80}
+.toolbar{position:sticky;top:0;z-index:5;margin:13px -2px 0;padding:8px 2px 10px;background:linear-gradient(#0e1420f5,#0e1420e8);backdrop-filter:blur(16px)}
+.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.games button,.filters button{border:1px solid var(--line);background:#172132;color:#bac7da;border-radius:12px;padding:10px 4px;font-size:12px;font-weight:650;transition:.18s}
+.games button.active{background:linear-gradient(135deg,#506d9d,#354b70);border-color:#91b1e5;color:white;box-shadow:0 5px 16px #4e6c9c30}
+.searchwrap{position:relative;margin-top:9px}.searchwrap:before{content:"⌕";position:absolute;left:14px;top:7px;font-size:23px;color:#8192ad}
+.search{width:100%;height:43px;padding:0 14px 0 42px;border-radius:13px;border:1px solid var(--line);background:#151e2d;color:white;font-size:14px;outline:none}.search:focus{border-color:#7797c9;box-shadow:0 0 0 3px #7898c91c}
+.filters{display:flex;gap:7px;overflow:auto;padding:10px 0 2px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filters button{white-space:nowrap;padding:7px 12px;font-size:11px}.filters button.active{background:#283d5b;border-color:#6d8dbd;color:#e8f1ff}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:18px 2px 10px}.sectionhead h2{font-size:17px;letter-spacing:.3px;margin:0}.sectionhead small{font-size:11px;color:var(--muted)}
+.item{position:relative;overflow:hidden;background:linear-gradient(135deg,#192335,#151d2b);border:1px solid #2a3850;border-radius:17px;padding:15px 15px 14px;margin:9px 0;box-shadow:0 7px 20px #00000018}
+.item:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:var(--game-color,#83a9e8)}
+.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-left:5px}
+.item h3{font-size:15px;line-height:1.45;margin:0 0 6px;font-weight:680;overflow-wrap:anywhere}.game-label{display:inline-flex;align-items:center;gap:5px;color:#b3c1d6;font-size:11px}
+.game-label:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--game-color,#83a9e8)}
+.tag{font-size:10px;padding:4px 9px;border-radius:20px;background:#26364d;color:#d3e2fa;border:1px solid #40516a;white-space:nowrap}
+.itemmeta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0 5px}.meta{font-size:11px;color:#b5c2d5;background:#111a28;border:1px solid #26344a;border-radius:9px;padding:6px 8px}.meta b{color:#e4ebf7;font-weight:600}
+.count{font-size:12px;color:var(--blue);margin:10px 0 0 5px}.desc{font-size:12px;color:#98a8bf;margin:9px 0 0 5px;line-height:1.6;overflow-wrap:anywhere}
+.source{display:inline-block;margin:10px 0 0 5px;color:#a9c8ff;font-size:11px;text-decoration:none}.source:active{opacity:.7}
+.empty{text-align:center;color:var(--muted);padding:35px 15px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:13px}.retry{border:1px solid var(--line);border-radius:10px;background:#26364d;color:white;padding:8px 13px;margin-top:10px}
+footer{text-align:center;color:#718099;font-size:10px;margin:25px 0 5px;letter-spacing:.2px}
+@media(min-width:600px){main{padding-top:28px}.hero{padding:28px 25px}.hero h1{font-size:31px}.games button{padding:11px}.item{padding:17px 18px}}
 </style></head><body><main>
-<header><h1>米游活动日历</h1><div class="sub">原神 · 崩坏：星穹铁道 · 绝区零　|　中国大陆服 · 北京时间</div></header>
-<div class="status"><span class="dot" id="dot"></span><span id="statusText">正在连接活动数据库…</span></div>
-<nav class="games" aria-label="选择游戏"><button class="active" data-game="all">全部</button><button data-game="gi">原神</button><button data-game="hsr">星穹铁道</button><button data-game="zzz">绝区零</button></nav>
-<input id="search" class="search" placeholder="搜索活动名称…" aria-label="搜索活动">
+<header class="hero"><div class="eyebrow">TRAVEL THROUGH THE STARS</div><h1>星旅日历</h1><p>米哈游三款游戏 · 国服活动与卡池日程</p><div class="status"><span class="dot" id="dot"></span><span id="statusText">正在连接活动数据库…</span></div></header>
+<div class="toolbar">
+<nav class="games" aria-label="选择游戏"><button class="active" data-game="all">全部游戏</button><button data-game="gi">原神</button><button data-game="hsr">星穹铁道</button><button data-game="zzz">绝区零</button></nav>
+<div class="searchwrap"><input id="search" class="search" placeholder="搜索活动名称或关键词…" aria-label="搜索活动"></div>
 <div class="filters" aria-label="活动类型"><button class="active" data-kind="all">全部类型</button><button data-kind="活动">限时活动</button><button data-kind="角色卡池">角色卡池</button><button data-kind="装备卡池">武器 / 装备</button></div>
-<div class="head"><h2>活动与卡池</h2><span class="muted" id="resultCount">0 项</span></div>
-<section id="list" aria-live="polite"><div class="empty">正在读取数据…</div></section>
-<footer>数据来源：游戏公告采集 · 时间均为北京时间（UTC+8）</footer></main>
+</div>
+<div class="sectionhead"><h2>活动日程</h2><small id="resultCount">读取中…</small></div>
+<section id="list" aria-live="polite"><div class="empty">正在读取活动数据…</div></section>
+<footer>所有时间均为北京时间 UTC+8 · 活动信息以游戏内及官方公告为准</footer>
+</main>
 <script src="./config.js"></script><script>
-const games={gi:"原神",hsr:"崩坏：星穹铁道",zzz:"绝区零"};
-const list=document.querySelector("#list"),search=document.querySelector("#search");
-let rows=[],game="all",kind="all";
+const games={gi:"原神",hsr:"崩坏：星穹铁道",zzz:"绝区零"},colors={gi:"#7bc9b5",hsr:"#a9a0f0",zzz:"#e5b47e"};
+const list=document.querySelector("#list"),search=document.querySelector("#search");let rows=[],game="all",kind="all";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fmt(v){if(!v)return"待确认";const d=new Date(v);return Number.isNaN(d.getTime())?"待确认":new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(d)}
-function countdown(v){if(!v)return"时间待官方确认";const ms=new Date(v).getTime()-Date.now();if(!Number.isFinite(ms))return"时间待确认";if(ms<=0)return"活动已开始";const days=Math.floor(ms/86400000),hours=Math.floor(ms%86400000/3600000);return days?"距离开始还有 "+days+" 天 "+hours+" 小时":"距离开始还有 "+hours+" 小时"}
-function render(){const q=search.value.trim().toLocaleLowerCase();const filtered=rows.filter(x=>(game==="all"||x.game_id===game)&&(kind==="all"||x.category===kind)&&(!q||String(x.name||"").toLocaleLowerCase().includes(q)||String(x.description||"").toLocaleLowerCase().includes(q)));document.querySelector("#resultCount").textContent=filtered.length+" 项";if(!filtered.length){list.innerHTML='<div class="empty">没有找到匹配内容</div>';return}list.innerHTML=filtered.map(x=>'<article class="item"><div class="itemtop"><div><h3>'+esc(x.name)+'</h3><div class="muted">'+esc(games[x.game_id]||"未知游戏")+'</div></div><span class="tag">'+esc(x.category||"活动")+'</span></div><div class="dates">开始：'+fmt(x.start_at)+'<br>结束：'+fmt(x.end_at)+'</div><div class="count">'+countdown(x.start_at)+'</div>'+(x.description?'<div class="desc">'+esc(x.description)+'</div>':"")+(x.source_url?'<div class="desc"><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener" style="color:var(--accent)">公告来源 ↗</a></div>':"")+'</article>').join("")}
+function fmt(v){if(!v)return"待官方确认";const d=new Date(v);return Number.isNaN(d.getTime())?"待确认":new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(d)}
+function countdown(v){if(!v)return"活动时间待确认";const ms=new Date(v).getTime()-Date.now();if(!Number.isFinite(ms))return"活动时间待确认";if(ms<=0)return"活动进行中或已结束";const days=Math.floor(ms/86400000),hours=Math.floor(ms%86400000/3600000);return days?"距开始还有 "+days+" 天 "+hours+" 小时":"距开始还有 "+hours+" 小时"}
+function render(){const q=search.value.trim().toLocaleLowerCase();const filtered=rows.filter(x=>(game==="all"||x.game_id===game)&&(kind==="all"||x.category===kind)&&(!q||String(x.name||"").toLocaleLowerCase().includes(q)||String(x.description||"").toLocaleLowerCase().includes(q)));document.querySelector("#resultCount").textContent="共 "+filtered.length+" 项";if(!filtered.length){list.innerHTML='<div class="empty">没有找到匹配内容<br><span style="font-size:11px">试试其他关键词或筛选条件</span></div>';return}
+list.innerHTML=filtered.map(x=>{const color=colors[x.game_id]||"#83a9e8";return '<article class="item" style="--game-color:'+color+'"><div class="itemtop"><div><h3>'+esc(x.name)+'</h3><div class="game-label">'+esc(games[x.game_id]||"未知游戏")+'</div></div><span class="tag">'+esc(x.category||"活动")+'</span></div><div class="itemmeta"><span class="meta">开始　<b>'+fmt(x.start_at)+'</b></span><span class="meta">结束　<b>'+fmt(x.end_at)+'</b></span></div><div class="count">◷ '+countdown(x.start_at)+'</div>'+(x.description?'<div class="desc">'+esc(x.description)+'</div>':"")+(x.source_url?'<a class="source" href="'+esc(x.source_url)+'" target="_blank" rel="noopener">查看公告来源 ↗</a>':"")+'</article>'}).join("")}
 function setStatus(ok,msg){document.querySelector("#dot").classList.toggle("ok",ok);document.querySelector("#statusText").textContent=msg}
-async function load(){const cfg=window.MHY_CONFIG||{};if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){setStatus(false,"尚未配置公开数据库连接");list.innerHTML='<div class="empty">还差最后一步：配置 Supabase 项目 URL 和 Publishable key。<br><span class="muted">请勿在网页中使用 Secret key。</span></div>';return}try{const base=cfg.SUPABASE_URL.replace(/\/$/,"");const url=base+"/rest/v1/events?select=id,game_id,name,category,start_at,end_at,description,source_url,status,updated_at&order=start_at.asc.nullslast";const res=await fetch(url,{headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:"Bearer "+cfg.SUPABASE_ANON_KEY}});if(!res.ok)throw new Error("数据库请求失败（HTTP "+res.status+"）");rows=await res.json();if(!Array.isArray(rows))throw new Error("数据库返回格式异常");setStatus(true,"数据库已连接 · "+rows.length+" 条记录");render()}catch(e){setStatus(false,"连接失败："+e.message);list.innerHTML='<div class="empty error">'+esc(e.message)+'<br><button class="retry" id="retry">重新加载</button></div>';document.querySelector("#retry")?.addEventListener("click",load)}}
+async function load(){const cfg=window.MHY_CONFIG||{};if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){setStatus(false,"尚未配置数据库连接");list.innerHTML='<div class="empty">尚未配置 Supabase 公开连接信息。<br><span class="muted">请检查 config.js。</span></div>';return}try{const base=cfg.SUPABASE_URL.replace(/\/$/,"");const url=base+"/rest/v1/events?select=id,game_id,name,category,start_at,end_at,description,source_url,status,updated_at&order=start_at.asc.nullslast";const res=await fetch(url,{headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:"Bearer "+cfg.SUPABASE_ANON_KEY}});if(!res.ok)throw new Error("数据库请求失败（HTTP "+res.status+"）");rows=await res.json();if(!Array.isArray(rows))throw new Error("数据库返回格式异常");setStatus(true,"数据库已连接 · "+rows.length+" 条活动记录");render()}catch(e){setStatus(false,"连接失败："+e.message);list.innerHTML='<div class="empty">'+esc(e.message)+'<br><button class="retry" id="retry">重新加载</button></div>';document.querySelector("#retry")?.addEventListener("click",load)}}
 document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>{game=b.dataset.game;document.querySelectorAll("[data-game]").forEach(x=>x.classList.toggle("active",x===b));render()}));
 document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));render()}));search.addEventListener("input",render);load();
 </script></body></html>
