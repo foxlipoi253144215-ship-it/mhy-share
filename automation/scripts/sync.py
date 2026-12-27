@@ -1,5 +1,5 @@
 """Fetch public CN game announcement feeds and upsert normalized events."""
-import json, os, re, sys, urllib.parse, urllib.request
+import hashlib, json, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 BASE=os.getenv("SUPABASE_URL","").rstrip("/")
@@ -112,6 +112,41 @@ def collect_game(game,g):
   seen.add(int(ann))
  return rows
 
+
+def collect_hsr_supplement():
+ # Community-maintained, manually checked activity feed used only to fill gaps
+ # in the official announcement feed. These rows remain pending for review.
+ url="https://starrailassistant.top/api/v1/activity/sr.json"
+ req=urllib.request.Request(url,headers={"User-Agent":"MhyShareCalendar/1.0","Accept":"application/json"})
+ with urllib.request.urlopen(req,timeout=30) as response:
+  payload=json.loads(response.read().decode("utf-8"))
+ activities=payload.get("activities") if isinstance(payload,dict) else None
+ if not isinstance(activities,list):
+  raise ValueError("StarRailAssistant response has no activities array")
+ rows=[]; seen=set()
+ for item in activities:
+  if not isinstance(item,dict): continue
+  name=strip_html(item.get("name"))
+  start_raw=str(item.get("startTime") or "").strip()
+  end_raw=str(item.get("endTime") or "").strip()
+  if not name or not start_raw or not end_raw: continue
+  try:
+   start_dt=datetime.fromisoformat(start_raw)
+   end_dt=datetime.fromisoformat(end_raw)
+   if start_dt.tzinfo is None: start_dt=start_dt.replace(tzinfo=timezone(timedelta(hours=8)))
+   if end_dt.tzinfo is None: end_dt=end_dt.replace(tzinfo=timezone(timedelta(hours=8)))
+   if end_dt<=start_dt or end_dt-start_dt>timedelta(days=90): continue
+  except ValueError: continue
+  start=start_dt.isoformat(); end=end_dt.isoformat()
+  signature=(name,start,end)
+  if signature in seen: continue
+  seen.add(signature)
+  stable=hashlib.sha1("|".join(signature).encode("utf-8")).hexdigest()[:20]
+  rows.append({"id":f"hsr:sra:{stable}","game_id":"hsr","name":name,"category":"活动",
+   "start_at":start,"end_at":end,"description":strip_html(item.get("description","")),
+   "source_url":url,"status":"pending","updated_at":datetime.now(timezone.utc).isoformat()})
+ return rows
+
 def upsert(rows):
  if not rows:return
  req=urllib.request.Request(f"{BASE}/rest/v1/events?on_conflict=id",
@@ -137,6 +172,15 @@ def main():
   except Exception as exc:
    failed.append(f"{g['name']}: {exc}")
  if not all_rows and failed: die("All game feeds failed; no database changes. "+"; ".join(failed))
+ # Supplement Star Rail only after the official feed has been collected.
+ try:
+  supplemental=collect_hsr_supplement()
+  official_signatures={(r["game_id"],r["name"],r["start_at"],r["end_at"]) for r in all_rows}
+  additions=[r for r in supplemental if (r["game_id"],r["name"],r["start_at"],r["end_at"]) not in official_signatures]
+  all_rows.extend(additions)
+  print(f"StarRailAssistant supplement: {len(supplemental)} candidates, {len(additions)} additional activities (pending verification).")
+ except Exception as exc:
+  print(f"WARN: StarRailAssistant supplement failed: {exc}",file=sys.stderr)
  upsert(all_rows)
  delete_pool_records()
  print(f"Database sync complete: {len(all_rows)} activity events; banner records removed.")
