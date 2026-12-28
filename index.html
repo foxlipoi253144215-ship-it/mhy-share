@@ -50,7 +50,7 @@ footer{text-align:center;color:#718099;font-size:10px;margin:25px 0 5px;letter-s
 <div class="toolbar">
 <nav class="games" aria-label="选择游戏"><button class="active" data-game="all">全部游戏</button><button data-game="gi">原神</button><button data-game="hsr">星穹铁道</button><button data-game="zzz">绝区零</button></nav>
 <div class="searchwrap"><input id="search" class="search" placeholder="搜索活动名称或关键词…" aria-label="搜索活动"></div>
-<div class="filters" aria-label="活动类型"><button class="active" data-kind="all">全部类型</button><button data-kind="活动">限时活动</button></div>
+<div class="filters" aria-label="活动类型"><button class="active" data-kind="all">全部类型</button></div>
 </div>
 <div class="sectionhead"><h2>活动日程</h2><small id="resultCount">读取中…</small></div>
 <section id="list" aria-live="polite"><div class="empty">正在读取活动数据…</div></section>
@@ -61,7 +61,7 @@ const games={gi:"原神",hsr:"崩坏：星穹铁道",zzz:"绝区零"},colors={gi
 const list=document.querySelector("#list"),search=document.querySelector("#search");let rows=[],game="all",kind="all";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function fmt(v){if(!v)return"待官方确认";const d=new Date(v);return Number.isNaN(d.getTime())?"待确认":new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(d)}
-function countdown(v){if(!v)return"活动时间待确认";const ms=new Date(v).getTime()-Date.now();if(!Number.isFinite(ms))return"活动时间待确认";if(ms<=0)return"活动进行中或已结束";const days=Math.floor(ms/86400000),hours=Math.floor(ms%86400000/3600000);return days?"距开始还有 "+days+" 天 "+hours+" 小时":"距开始还有 "+hours+" 小时"}
+function countdown(v){if(!v)return"活动时间待确认";const ms=new Date(v).getTime()-Date.now();if(!Number.isFinite(ms))return"活动时间待确认";if(ms<=0)return"活动进行中";const days=Math.floor(ms/86400000),hours=Math.floor(ms%86400000/3600000);return days?"距开始还有 "+days+" 天 "+hours+" 小时":"距开始还有 "+hours+" 小时"}
 function render(){
  const q=search.value.trim().toLocaleLowerCase();
  const matches=x=>(game==="all"||x.game_id===game)&&(!q||String(x.name||"").toLocaleLowerCase().includes(q)||String(x.description||"").toLocaleLowerCase().includes(q));
