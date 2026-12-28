@@ -70,7 +70,7 @@ function render(){
  if(!filtered.length){list.innerHTML='<div class="empty">没有找到匹配内容<br><span style="font-size:11px">试试其他关键词或筛选条件</span></div>'}
  else list.innerHTML=filtered.map(x=>card(x)).join("");
  const now=Date.now();
- const endingWindowDays=game==="all"?3:6;
+ const endingWindowDays=game==="all"?3:7;
  const endingDeadline=now+endingWindowDays*86400000;
  const endingSoon=rows.filter(x=>matches(x)&&x.end_at&&new Date(x.end_at).getTime()>now&&new Date(x.end_at).getTime()<=endingDeadline).sort((a,b)=>new Date(a.end_at)-new Date(b.end_at));
  const panel=document.querySelector("#soonPanel");
