@@ -46,6 +46,7 @@ footer{text-align:center;color:#718099;font-size:10px;margin:25px 0 5px;letter-s
 </style></head><body><main>
 <header class="hero"><div class="eyebrow">TRAVEL THROUGH THE STARS</div><h1>星旅日历</h1><p>米哈游三款游戏 · 国服版本活动日历</p><div class="status"><span class="dot" id="dot"></span><span id="statusText">正在连接活动数据库…</span></div></header>
 <section class="soon" id="soonPanel" aria-live="polite"><div class="soon-head"><span class="soon-kicker">COMING TO AN END</span><span class="soon-tag">即将结束</span></div><div class="soon-empty">正在查找最近结束的活动…</div></section>
+<section class="soon latest-panel" id="latestPanel" aria-live="polite"><div class="soon-head"><span class="soon-kicker">LATEST STARTED</span><span class="soon-tag">最新开启</span></div><div class="soon-empty">正在查找最新开启的活动…</div></section>
 <div class="toolbar">
 <nav class="games" aria-label="选择游戏"><button class="active" data-game="all">全部游戏</button><button data-game="gi">原神</button><button data-game="hsr">星穹铁道</button><button data-game="zzz">绝区零</button></nav>
 <div class="searchwrap"><input id="search" class="search" placeholder="搜索活动名称或关键词…" aria-label="搜索活动"></div>
@@ -69,10 +70,14 @@ function render(){
  if(!filtered.length){list.innerHTML='<div class="empty">没有找到匹配内容<br><span style="font-size:11px">试试其他关键词或筛选条件</span></div>'}
  else list.innerHTML=filtered.map(x=>card(x)).join("");
  const now=Date.now();
- const ending=rows.filter(x=>matches(x)&&x.end_at&&new Date(x.end_at).getTime()>now).sort((a,b)=>new Date(a.end_at)-new Date(b.end_at))[0];
+ const endingSoon=rows.filter(x=>matches(x)&&x.end_at&&new Date(x.end_at).getTime()>now).sort((a,b)=>new Date(a.end_at)-new Date(b.end_at));
  const panel=document.querySelector("#soonPanel");
- if(!ending){panel.innerHTML='<div class="soon-head"><span class="soon-kicker">COMING TO AN END</span><span class="soon-tag">即将结束</span></div><div class="soon-empty">暂时没有可确认结束时间的活动。</div>'}
- else {const left=new Date(ending.end_at).getTime()-now;const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000);panel.innerHTML='<div class="soon-head"><span class="soon-kicker">COMING TO AN END</span><span class="soon-tag">最近结束</span></div><div class="soon-title">'+esc(ending.name)+'</div><div class="soon-game">'+esc(games[ending.game_id]||"未知游戏")+' · '+esc(ending.category||"活动")+'</div><div class="soon-time">结束时间：'+fmt(ending.end_at)+' · '+(d?d+" 天 "+h+" 小时":h+" 小时")+" 后结束</div>"}
+ if(!endingSoon.length){panel.innerHTML='<div class="soon-head"><span class="soon-kicker">COMING TO AN END</span><span class="soon-tag">即将结束</span></div><div class="soon-empty">暂时没有正在进行且有明确结束时间的活动。</div>'}
+ else {panel.innerHTML='<div class="soon-head"><span class="soon-kicker">COMING TO AN END</span><span class="soon-tag">'+endingSoon.length+' 项活动</span></div>'+endingSoon.map(x=>{const left=new Date(x.end_at).getTime()-now,d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000);return '<div class="soon-entry"><div class="soon-title">'+esc(x.name)+'</div><div class="soon-game">'+esc(games[x.game_id]||"未知游戏")+' · '+esc(x.category||"活动")+'</div><div class="soon-time">结束时间：'+fmt(x.end_at)+' · '+(d?d+" 天 "+h+" 小时":h+" 小时")+' 后结束</div></div>'}).join("")}
+ const latestStarted=rows.filter(x=>matches(x)&&x.start_at&&new Date(x.start_at).getTime()<=now&&(!x.end_at||new Date(x.end_at).getTime()>now)).sort((a,b)=>new Date(b.start_at)-new Date(a.start_at));
+ const latestPanel=document.querySelector("#latestPanel");
+ if(!latestStarted.length){latestPanel.innerHTML='<div class="soon-head"><span class="soon-kicker">LATEST STARTED</span><span class="soon-tag">最新开启</span></div><div class="soon-empty">暂无正在进行且已确认开启时间的活动。</div>'}
+ else {latestPanel.innerHTML='<div class="soon-head"><span class="soon-kicker">LATEST STARTED</span><span class="soon-tag">'+latestStarted.length+' 项活动</span></div>'+latestStarted.map(x=>'<div class="soon-entry"><div class="soon-title">'+esc(x.name)+'</div><div class="soon-game">'+esc(games[x.game_id]||"未知游戏")+' · '+esc(x.category||"活动")+'</div><div class="soon-time">开启时间：'+fmt(x.start_at)+'</div></div>').join("")}
 }
 function card(x){const color=colors[x.game_id]||"#83a9e8";return '<article class="item" style="--game-color:'+color+'"><div class="itemtop"><div><h3>'+esc(x.name)+'</h3><div class="game-label">'+esc(games[x.game_id]||"未知游戏")+'</div></div><span class="tag">'+esc(x.category||"活动")+'</span></div><div class="itemmeta"><span class="meta">开始　<b>'+fmt(x.start_at)+'</b></span><span class="meta">结束　<b>'+fmt(x.end_at)+'</b></span></div><div class="count">◷ '+countdown(x.start_at)+'</div>'+'</article>'}
 function setStatus(ok,msg){document.querySelector("#dot").classList.toggle("ok",ok);document.querySelector("#statusText").textContent=msg}
